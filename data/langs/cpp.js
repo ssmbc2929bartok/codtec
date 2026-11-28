@@ -2,6 +2,8 @@ Codtec.register({
     id: 'cpp',
     name: 'C++',
     group: 'systems',
+    ext: 'cpp',
+    comment: '// ',
     words: String.raw`
 @@ basics
 #include <iostream>  ※ 標準入出力ストリームのヘッダ
@@ -12,7 +14,7 @@ std::cin >> n;  ※ 標準入力から値を読む
 for (int i = 0; i < n; i++) {  ※ n 回くり返す基本の for 文
 for (const auto& x : v) {  ※ 範囲 for。コピーせずに全要素をたどる
 return 0;  ※ main から 0 を返すと正常終了
-class Foo { public: };  ※ クラスの定義。public 以降が外から使える
+class Foo {⏎public:⏎};  ※ クラスの定義。public 以降が外から使える
 bool operator<(const P& o) const  ※ 比較演算子の定義。ソートや set のキーに要る
 
 @@ stdlib
@@ -131,7 +133,7 @@ std::chrono::steady_clock::now()  ※ 経過時間の計測に使う単調な時
 
 @@ ecosystem
 #include <bits/stdc++.h>  ※ 競技プログラミングの定番
-ios::sync_with_stdio(false); cin.tie(nullptr);  ※ 競プロで入出力を速くする定番。using namespace std; が前提の書き方
+ios::sync_with_stdio(false);⏎cin.tie(nullptr);  ※ 競プロで入出力を速くする定番。using namespace std; が前提の書き方
 #define rep(i, n) for (int i = 0; i < (n); i++)  ※ 競プロでおなじみのループマクロ
 using ll = long long;  ※ long long に ll という短い別名を付ける。競プロの定番
 #include <atcoder/all>  ※ AtCoder Library（ACL）をまとめて読み込む
@@ -146,7 +148,7 @@ UE_LOG(LogTemp, Warning, TEXT("Hello"));  ※ Unreal Engine のログ出力
 Serial.begin(115200);  ※ Arduino
 digitalWrite(LED_BUILTIN, HIGH);  ※ Arduino で基板上の LED を点ける
 glfwMakeContextCurrent(window);  ※ GLFW。OpenGL の描画先ウィンドウを選ぶ
-TEST(FooTest, Works) { EXPECT_EQ(f(), 1); }  ※ GoogleTest
+TEST(FooTest, Works) {⏎→EXPECT_EQ(f(), 1);⏎}  ※ GoogleTest
 cmake -B build && cmake --build build  ※ CMake でビルドする定番の 2 手順
 g++ -std=c++20 -O2 -Wall main.cpp  ※ C++20・最適化・警告つきでコンパイル
 ImGui::Begin("Debug");  ※ Dear ImGui。デバッグ用 GUI のウィンドウを開く

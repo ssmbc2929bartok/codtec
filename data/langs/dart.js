@@ -2,6 +2,9 @@ Codtec.register({
     id: 'dart',
     name: 'Dart',
     group: 'app',
+    ext: 'dart',
+    comment: '// ',
+    indent: 2,
     words: String.raw`
 @@ basics
 void main() {  ※ プログラムの入口
@@ -117,7 +120,7 @@ typedef Callback = void Function(int);  ※ 関数型に別名を付ける
 name!.length  ※ null でないと言い切る。null なら例外
 
 @@ advanced
-Stream<int> count() async* { yield 1; }  ※ 非同期ジェネレータ。値を次々に流す
+Stream<int> count() async* {⏎→yield 1;⏎}  ※ 非同期ジェネレータ。値を次々に流す
 await for (final event in stream) {  ※ ストリームの値を順に受け取る
 sealed class Shape {}  ※ サブクラスを限定。switch で網羅を検査できる
 switch (shape) { Circle(:final r) => r * r }  ※ パターンマッチで中身を取り出す（Dart 3）
@@ -138,7 +141,7 @@ void main() => runApp(const MyApp());  ※ Flutter アプリを起動する
 class MyApp extends StatelessWidget {  ※ 状態を持たないウィジェット
 Widget build(BuildContext context) {  ※ 画面の見た目を返すメソッド
 return Scaffold(appBar: AppBar());  ※ 画面の基本の骨組み
-setState(() { _count++; });  ※ 状態を変えて画面を再描画させる
+setState(() {⏎→_count++;⏎});  ※ 状態を変えて画面を再描画させる
 const SizedBox(height: 16)  ※ 余白を空けるのによく使う
 Navigator.of(context).pop();  ※ 前の画面へ戻る
 ElevatedButton(onPressed: _save, child: Text('OK'))  ※ 押せるボタン

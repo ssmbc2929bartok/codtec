@@ -2,6 +2,9 @@ Codtec.register({
     id: 'haskell',
     name: 'Haskell',
     group: 'data',
+    ext: 'hs',
+    comment: '-- ',
+    indent: 2,
     words: String.raw`
 @@ basics
 main :: IO ()  ※ main の型。入出力を行い、値は返さない

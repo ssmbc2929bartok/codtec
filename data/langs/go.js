@@ -2,6 +2,9 @@ Codtec.register({
     id: 'go',
     name: 'Go',
     group: 'systems',
+    ext: 'go',
+    comment: '// ',
+    indent: 'tab',
     words: String.raw`
 @@ basics
 package main  ※ 実行ファイルになるパッケージの宣言
@@ -76,7 +79,7 @@ os.ReadFile("data.txt")  ※ ファイルをまとめて読む
 os.WriteFile("out.txt", data, 0644)  ※ ファイルに書き込む。権限も指定する
 os.Exit(1)  ※ 終了コードを指定して終わる
 bufio.NewScanner(os.Stdin)  ※ 入力を 1 行ずつ読むスキャナー
-for scanner.Scan() { line := scanner.Text() }  ※ 入力がなくなるまで 1 行ずつ処理する
+for scanner.Scan() {⏎→line := scanner.Text()⏎}  ※ 入力がなくなるまで 1 行ずつ処理する
 bufio.NewWriter(os.Stdout)  ※ 出力をまとめて書く。競プロの高速出力
 json.Marshal(user)  ※ 構造体を JSON にする
 json.Unmarshal(data, &user)  ※ JSON を構造体に読み込む
@@ -93,7 +96,7 @@ io.Copy(dst, src)  ※ 読み取り元から書き込み先へ流し込む
 defer f.Close()  ※ 関数を抜けるときに必ず実行する。後始末の定番
 go worker(ch)  ※ ゴルーチン（軽量スレッド）で並行に実行する
 ch := make(chan int, 10)  ※ バッファ 10 のチャネル。ゴルーチン間の通信路
-select { case v := <-ch: }  ※ 複数のチャネルを同時に待つ
+select {⏎case v := <-ch:⏎}  ※ 複数のチャネルを同時に待つ
 v, ok := m[key]  ※ キーがあるかどうかを ok で受け取る
 type Stringer interface { String() string }  ※ メソッドを持っていれば自動で満たすインターフェース
 fmt.Errorf("open %s: %w", path, err)  ※ %w でエラーを包む

@@ -2,6 +2,9 @@ Codtec.register({
     id: 'css',
     name: 'CSS',
     group: 'web',
+    ext: 'css',
+    comment: ['/* ', ' */'],
+    indent: 2,
     words: String.raw`
 @@ basics
 color: #333;  ※ 文字の色
@@ -10,21 +13,21 @@ font-size: 16px;  ※ 文字の大きさ
 margin: 0 auto;  ※ 上下 0、左右 auto。ブロックを中央に寄せる定番
 padding: 8px 16px;  ※ 内側の余白。上下 8px、左右 16px
 border: 1px solid #ccc;  ※ 枠線。太さ・種類・色
-.card { width: 100%; }  ※ クラスセレクタ
-#header { height: 60px; }  ※ ID セレクタ
+.card {⏎→width: 100%;⏎}  ※ クラスセレクタ
+#header {⏎→height: 60px;⏎}  ※ ID セレクタ
 text-align: center;  ※ 文字を中央にそろえる
 display: block;  ※ ブロック要素として表示する
-a:hover { text-decoration: underline; }  ※ マウスを乗せたときの見た目
+a:hover {⏎→text-decoration: underline;⏎}  ※ マウスを乗せたときの見た目
 font-weight: bold;  ※ 太字にする
 line-height: 1.6;  ※ 行の高さ。単位なしで書くのが定番
-h1, h2, h3 { margin: 0; }  ※ 複数のセレクタにまとめて指定する
+h1,⏎h2,⏎h3 {⏎→margin: 0;⏎}  ※ 複数のセレクタにまとめて指定する
 
 @@ stdlib
 display: none;  ※ 要素を表示せず、場所も取らない
 display: inline-block;  ※ 横に並びつつ、幅と高さを持てる
 visibility: hidden;  ※ 見えなくするが、場所は残る
 opacity: 0.5;  ※ 不透明度
-width: 100vw; height: 100vh;  ※ 画面の幅と高さいっぱい
+width: 100vw;⏎height: 100vh;  ※ 画面の幅と高さいっぱい
 max-width: 960px;  ※ 幅の上限
 min-height: 100dvh;  ※ モバイルのアドレスバーを考慮した画面の高さ
 margin-inline: auto;  ※ 左右のマージンを auto にする論理プロパティ
@@ -49,8 +52,8 @@ background: url("bg.png") no-repeat center / cover;  ※ 背景画像を全体�
 background: linear-gradient(to right, #70dafa, #937df7);  ※ 線形グラデーション
 object-fit: cover;  ※ 画像を切り抜いて枠いっぱいに表示する
 position: relative;  ※ 元の位置を基準にずらす。子の absolute の基準にもなる
-position: fixed; bottom: 0;  ※ 画面に固定する
-position: sticky; top: 0;  ※ スクロールすると上端に貼り付く
+position: fixed;⏎bottom: 0;  ※ 画面に固定する
+position: sticky;⏎top: 0;  ※ スクロールすると上端に貼り付く
 float: left;  ※ 左に寄せて文章を回り込ませる
 flex-direction: column;  ※ フレックスの並びを縦にする
 flex-wrap: wrap;  ※ 入りきらない項目を折り返す
@@ -77,7 +80,7 @@ align-items: center;  ※ 交差軸方向の中央にそろえる
 display: grid;  ※ グリッドレイアウト。行と列で配置する
 grid-template-columns: repeat(3, 1fr);  ※ 同じ幅の 3 列を作る
 gap: 1rem;  ※ 項目どうしの間隔
-position: absolute; top: 0; left: 0;  ※ 基準の要素の左上に重ねて置く
+position: absolute;⏎top: 0;⏎left: 0;  ※ 基準の要素の左上に重ねて置く
 box-sizing: border-box;  ※ 幅に padding と border を含める
 border-radius: 8px;  ※ 角を丸める
 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);  ※ 影を付ける
@@ -89,22 +92,22 @@ z-index: 10;  ※ 重なりの順序。大きいほど手前
 overflow: hidden;  ※ はみ出した部分を隠す
 
 @@ advanced
-:root { --accent: #58a6ff; }  ※ カスタムプロパティ（CSS 変数）を定義する
+:root {⏎→--accent: #58a6ff;⏎}  ※ カスタムプロパティ（CSS 変数）を定義する
 color: var(--accent, blue);  ※ カスタムプロパティ
 width: calc(100% - 2rem);  ※ 単位の違う値どうしを計算する
 font-size: clamp(1rem, 2.5vw, 2rem);  ※ 最小・推奨・最大を指定する可変サイズ
-@keyframes fade { from { opacity: 0; } }  ※ アニメーションの動きを定義する
+@keyframes fade {⏎→from {⏎→→opacity: 0;⏎→}⏎}  ※ アニメーションの動きを定義する
 animation: fade 0.5s ease-in-out infinite;  ※ 定義したアニメーションをくり返し再生する
 transform: translate(-50%, -50%) rotate(45deg);  ※ 移動と回転。中央寄せの定番にも使う
 grid-template-areas: "header header" "side main";  ※ 名前でグリッドの配置を決める
-.card:has(img) { padding: 0; }  ※ 中に img を持つ要素だけに当てる
+.card:has(img) {⏎→padding: 0;⏎}  ※ 中に img を持つ要素だけに当てる
 :is(h1, h2):not(.plain)  ※ セレクタをまとめる :is と、除外する :not
 @container (min-width: 400px) {  ※ コンテナクエリ。親の幅で切り替える
 @supports (display: grid) {  ※ ブラウザが対応しているときだけ適用する
 aspect-ratio: 16 / 9;  ※ 縦横比を保つ
 inset: 0;  ※ top、right、bottom、left をまとめて 0 にする
 @media (prefers-color-scheme: dark) {  ※ ダークモードのときのスタイル
-input::placeholder { color: gray; }  ※ 入力欄の薄い案内文の見た目
+input::placeholder {⏎→color: gray;⏎}  ※ 入力欄の薄い案内文の見た目
 backdrop-filter: blur(8px);  ※ 背後をぼかす。すりガラスの効果
 @layer base, components;  ※ カスケードレイヤー。優先順位を層で管理する
 
@@ -112,12 +115,12 @@ backdrop-filter: blur(8px);  ※ 背後をぼかす。すりガラスの効果
 @import "tailwindcss";  ※ Tailwind CSS v4 の読み込み
 @apply px-4 py-2 rounded-lg;  ※ Tailwind CSS
 $primary: #3498db;  ※ Sass の変数
-@mixin center { display: flex; }  ※ Sass。使い回すスタイルを定義する
+@mixin center {⏎→display: flex;⏎}  ※ Sass。使い回すスタイルを定義する
 @include center;  ※ Sass。mixin を呼び出す
-&:hover { opacity: 0.8; }  ※ 入れ子（Sass / ネイティブ CSS）
+&:hover {⏎→opacity: 0.8;⏎}  ※ 入れ子（Sass / ネイティブ CSS）
 @use "sass:math";  ※ Sass の組み込みモジュールを読み込む
-.btn-primary { @extend .btn; }  ※ Sass。ほかのセレクタのスタイルを引き継ぐ
-@font-face { font-family: "Fira Code"; }  ※ Web フォントを定義する
+.btn-primary {⏎→@extend .btn;⏎}  ※ Sass。ほかのセレクタのスタイルを引き継ぐ
+@font-face {⏎→font-family: "Fira Code";⏎}  ※ Web フォントを定義する
 .block__element--modifier  ※ BEM
 composes: base from "./base.css";  ※ CSS Modules
 npx postcss src.css -o dist.css  ※ PostCSS で CSS を変換する

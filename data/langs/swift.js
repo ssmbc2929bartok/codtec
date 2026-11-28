@@ -2,6 +2,8 @@ Codtec.register({
     id: 'swift',
     name: 'Swift',
     group: 'app',
+    ext: 'swift',
+    comment: '// ',
     words: String.raw`
 @@ basics
 print("Hello, world!")  ※ 1 行出力する
@@ -11,7 +13,7 @@ let nums: [Int] = [1, 2, 3]  ※ 整数の配列
 var dict = [String: Int]()  ※ 空の辞書（連想配列）を作る
 for i in 0..<n {  ※ 0 から n-1 までくり返す半開区間
 func add(_ a: Int, _ b: Int) -> Int {  ※ _ を付けると呼び出し側でラベルを省ける
-if x > 0 { return x }  ※ 条件に括弧は不要。波括弧は必須
+if x > 0 {⏎→return x⏎}  ※ 条件に括弧は不要。波括弧は必須
 struct Point { var x: Double; var y: Double }  ※ 構造体。値型でコピーされる
 class ViewModel {  ※ クラス。参照型で共有される
 let s = "sum = \(a + b)"  ※ 文字列補間
@@ -95,15 +97,15 @@ swap(&a, &b)  ※ 2 つの値を入れ替える
 
 @@ features
 if let user = user {  ※ オプショナル束縛
-guard let url = URL(string: text) else { return }  ※ 条件を満たさなければ早期リターン
+guard let url = URL(string: text) else {⏎→return⏎}  ※ 条件を満たさなければ早期リターン
 let n = Int(text) ?? 0  ※ nil のときの既定値を ?? で与える
 user?.profile?.name  ※ オプショナルチェーン。途中が nil なら nil
-enum State { case idle, loading, failed(Error) }  ※ 値を持てる列挙型（関連値）
-protocol Drawable { func draw() }  ※ プロトコル。型が持つべき機能の約束
+enum State {⏎→case idle, loading, failed(Error)⏎}  ※ 値を持てる列挙型（関連値）
+protocol Drawable {⏎→func draw()⏎}  ※ プロトコル。型が持つべき機能の約束
 extension String {  ※ 既存の型に機能を足す
 nums.map { $0 * 2 }.filter { $0 > 2 }  ※ クロージャの引数を $0 で省略できる
 [weak self] in  ※ 循環参照を避けるキャプチャ
-do { try save() } catch { print(error) }  ※ エラー処理。try を付けて呼び、catch で受ける
+do {⏎→try save()⏎} catch {⏎→print(error)⏎}  ※ エラー処理。try を付けて呼び、catch で受ける
 init?(rawValue: String) {  ※ 失敗するかもしれないイニシャライザ
 mutating func reset() {  ※ 構造体の中身を変えるメソッドの印
 defer { lock.unlock() }  ※ スコープを抜けるときに必ず実行する
@@ -127,7 +129,7 @@ where Element: Equatable  ※ ジェネリクスの型に条件を付ける
 withTaskGroup(of: Int.self) { group in  ※ 複数の非同期タスクを並行に走らせる
 unowned let owner: Owner  ※ 所有しない参照。相手が先に消えない前提
 static func == (lhs: Self, rhs: Self) -> Bool  ※ Equatable に準拠するための等値演算子
-indirect enum Tree { case leaf, node(Tree, Tree) }  ※ 再帰的な列挙型。木構造を表せる
+indirect enum Tree {⏎→case leaf, node(Tree, Tree)⏎}  ※ 再帰的な列挙型。木構造を表せる
 
 @@ ecosystem
 import SwiftUI  ※ 宣言的 UI フレームワーク
@@ -138,7 +140,7 @@ var body: some View {  ※ 画面の中身を返すプロパティ
 VStack(alignment: .leading, spacing: 8) {  ※ SwiftUI。子要素を縦に並べる
 Button("Save") { save() }  ※ SwiftUI のボタン
 .padding().background(.blue)  ※ モディファイアをつなげて見た目を整える
-NavigationStack { List(items) { Row($0) } }  ※ 画面遷移つきのリスト
+NavigationStack {⏎→List(items) { Row($0) }⏎}  ※ 画面遷移つきのリスト
 @Environment(\.dismiss) private var dismiss  ※ 画面を閉じる操作を環境から受け取る
 override func viewDidLoad() {  ※ UIKit
 @IBOutlet weak var label: UILabel!  ※ UIKit。Storyboard の部品とコードをつなぐ

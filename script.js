@@ -114,16 +114,22 @@
     const courseTag = $('course-tag');
     const customPanel = $('custom-panel');
     const toast = $('toast');
+    const pauseBtn = $('pause-btn');
+    const editorBox = $('editor');
+    const edCode = $('ed-code');
 
     // phase: 'loading' | 'menu' | 'countdown' | 'playing' | 'paused' | 'ending' | 'result'
     let phase = 'loading';
-    // 入力のしかた。editor では、開きの括弧や引用符を打つと、対応する閉じ側が自動で入る。
-    // editor-space では、さらに、開きのすぐ後ろに空白がある対で、閉じ側の手前の空白も自動で入る
+    // 入力のしかた。editor では、VS Code 風のエディタ画面で打つ。開きの括弧や引用符を打つと対応する閉じ側が、
+    // { x } のような対では閉じ側の手前の空白も、改行の位置では改行と字下げが自動で入る。
+    // record は記録のキーの末尾に付ける印。v3 のエディタは画面と打つキーが変わったので、記録を新しく始める
+    // （v2 の「_editor」「_editor-space」の記録は消さずに残してあるが、表示はしない）
     const INPUTS = [
-        { id: 'normal', label: 'NORMAL', desc: '表示されたとおりに、すべての文字を自分で打つ' },
-        { id: 'editor', label: 'EDITOR', short: 'EDITOR', desc: '( [ { " \' ` を打つと、対応する閉じ側が自動で入る。記録は NORMAL と別に保存する' },
-        { id: 'editor-space', label: 'EDITOR + FILL SPACE', short: 'EDITOR+SPACE', desc: 'EDITOR に加えて、{ x } のような括弧の内側の、閉じ側の空白も自動で入る。記録は別に保存する' },
+        { id: 'normal', label: 'NORMAL', record: '', desc: '表示されたとおりに、すべての文字を自分で打つ' },
+        { id: 'editor', label: 'EDITOR', short: 'EDITOR', record: '_editor3', desc: 'エディタ画面で打つ。( [ { " \' ` の閉じ側と、改行・字下げは自動で入る。記録は NORMAL と別に保存する' },
     ];
+    // v2 までの入力のしかたで、いまはないもの → 代わりに使うもの
+    const OLD_INPUTS = { 'editor-space': 'editor' };
 
     let selection = { lang: 'cpp', course: 'all', mode: 'time-trial', input: 'normal', custom: { ...CUSTOM_DEFAULT } };
     let game = null;
@@ -142,12 +148,13 @@
     };
 
     // v1 の記録をそのまま引き継げるよう、全コースのときは従来と同じキーを使う
-    // エディタモードは打つキーが少ないので、記録を別に保存する
+    // エディタは打つキーが少ないので、記録を別に保存する（キーの末尾に INPUTS の record を付ける）
     function bestKey(sel) {
         const base = sel.course === 'all'
             ? `best_${sel.lang}_${sel.mode}`
             : `best_${sel.lang}_${sel.course}_${sel.mode}`;
-        return sel.input && sel.input !== 'normal' ? `${base}_${sel.input}` : base;
+        const input = INPUTS.find(i => i.id === sel.input);
+        return base + (input ? input.record : '');
     }
 
     function readBest(sel) {
@@ -421,6 +428,7 @@
         phase = 'menu';
         pauseOverlay.hidden = true;
         gameScreen.classList.remove('paused');
+        hideToast();
         renderMenu();
         menuMessage.textContent = message || '';
         show('menu');
@@ -489,12 +497,9 @@
             dead: false,     // ミスの上限で終わったか
             penaltyTotal: 0, // ミスで減った持ち時間の合計（秒）
             bonusTotal: 0,   // クリアして増えた持ち時間の合計（秒）
-            editor: selection.input !== 'normal',
-            fillSpace: selection.input === 'editor-space',
+            editor: selection.input === 'editor',
             inputName: INPUTS.find(i => i.id === selection.input).short || '',
-            pairs: {},       // いまの問題の、開きの位置 → 閉じの位置
-            autoFilled: new Set(),
-            typeOver: [],    // 飛び越えた閉じ側の文字（打ち直されたら見逃す）
+            typer: CodtecTyping.createTyper(), // 打鍵の判定（typing.js）
             pool,
             bag: [],
             target: null,
@@ -510,24 +515,28 @@
         };
         pauseOverlay.hidden = true;
         gameScreen.classList.remove('paused');
-        gameScreen.classList.toggle('has-toast', Boolean(game.mode.milestone)); // 知らせを出す場所を空ける
+        setLayout(game.editor);
+        // 知らせを出す場所を空ける（エディタでは、ステータスバーのタイマーの上に重ねて出すので要らない）
+        gameScreen.classList.toggle('has-toast', Boolean(game.mode.milestone) && !game.editor);
         hideToast();
         noteDisplay.textContent = '';
         noteDisplay.className = '';
         infoDisplay.textContent = `${game.langData.name} / ${courseLabel(game.sel.course)}`;
         show('game');
+        if (game.editor) fitEditorHeight();
         runCountdown(3);
     }
 
     function runCountdown(count) {
         phase = 'countdown';
+        if (game.editor) renderEditorCountdown(count);
         wordDisplay.className = 'countdown';
         wordDisplay.style.fontSize = '';
         wordDisplay.removeAttribute('data-course');
         courseTag.textContent = '';
         wordDisplay.textContent = count > 0 ? String(count) : 'GO!';
         timerDisplay.className = '';
-        timerDisplay.textContent = 'READY...';
+        timerDisplay.textContent = game.editor ? 'READY' : 'READY...';
         countdownTimeout = setTimeout(() => {
             if (count > 0) runCountdown(count - 1);
             else beginPlay();
@@ -575,11 +584,13 @@
 
     function setNextWord() {
         game.target = drawWord();
-        game.charIdx = 0;
         game.wordMiss = 0;
-        game.pairs = game.editor ? Codtec.findPairs(game.target) : {};
-        game.autoFilled = new Set(); // 自動で入った閉じ側の位置
+        CodtecTyping.load(game.typer, game.target, game.editor);
         updateProgress();
+        if (game.editor) {
+            renderEditor(game.target);
+            return;
+        }
 
         // コースごとに文字色を変える
         wordDisplay.dataset.course = game.target.course;
@@ -603,6 +614,10 @@
 
     function updateProgress() {
         const { rules } = game;
+        if (game.editor) {
+            updateEditorStatus();
+            return;
+        }
         const parts = [game.langData.name];
         if (game.editor) parts.push(game.inputName);
         parts.push(rules.words
@@ -610,6 +625,209 @@
             : `WORDS CLEARED: ${game.wordIdx}`);
         if (rules.lives > 1) parts.push(`LIVES: ${Math.max(0, rules.lives - game.missCount)}`);
         infoDisplay.textContent = parts.join(' | ');
+    }
+
+    // --- エディタ画面（EDITOR のとき） ---
+
+    // NORMAL と EDITOR で、一時停止のボタン・タイマー・知らせ・解説の欄の置き場所を入れ替える
+    function setLayout(editor) {
+        gameScreen.classList.toggle('editor-mode', editor);
+        editorBox.hidden = !editor;
+        if (editor) {
+            $('ed-tab-slot').appendChild(pauseBtn);
+            $('ed-timer-slot').append(toast, timerDisplay); // 知らせはタイマーのすぐ上に出す
+            $('ed-panel').appendChild(noteDisplay);
+        } else {
+            gameScreen.querySelector('.game-header').appendChild(pauseBtn);
+            wordDisplay.after(noteDisplay, timerDisplay, toast); // もとの並びに戻す
+        }
+    }
+
+    const langOf = item => Codtec.get(item.lang);
+
+    // 字下げ depth 段ぶんの文字列。字下げの幅は言語の定義（indent）で決まる
+    function indentText(lang, depth) {
+        return lang.indent === 'tab' ? '\t'.repeat(depth) : ' '.repeat(lang.indent * depth);
+    }
+
+    // 問題を、エディタに出す行に分ける。1 行目は解説（その言語のコメントの形）、続いて問題文、
+    // 問題文が開き括弧で終わるなら閉じ括弧だけの行、最後にファイル末尾の空の行を置く。
+    //   code の行は、問題文の from 文字目から to 文字目の手前まで（to は改行の位置の空白、または末尾）
+    function editorRows(item) {
+        const lang = langOf(item);
+        const rows = [];
+        if (item.note) rows.push({ kind: 'comment', text: `${lang.comment[0]}${item.note}${lang.comment[1]}` });
+        let from = 0;
+        let depth = 0;
+        (item.breaks || []).forEach(b => {
+            rows.push({ kind: 'code', indent: indentText(lang, depth), from, to: b.at });
+            from = b.at + 1;
+            depth = b.depth;
+        });
+        rows.push({ kind: 'code', indent: indentText(lang, depth), from, to: item.text.length });
+        const closer = CodtecTyping.trailingCloser(item);
+        if (closer) rows.push({ kind: 'closer', indent: indentText(lang, depth), text: closer });
+        rows.push({ kind: 'blank' });
+        return rows;
+    }
+
+    // 行番号つきの 1 行を作る
+    function makeEditorRow(no) {
+        const el = document.createElement('div');
+        el.className = 'ed-row';
+        const ln = document.createElement('span');
+        ln.className = 'ed-ln';
+        ln.textContent = no;
+        const line = document.createElement('span');
+        line.className = 'ed-line';
+        el.append(ln, line);
+        return { el, line };
+    }
+
+    function makeIndent(text) {
+        const span = document.createElement('span');
+        span.className = 'ed-indent';
+        span.textContent = text;
+        return span;
+    }
+
+    // 問題を 1 つ、空のエディタに出す（行番号は 1 から）
+    function renderEditor(item) {
+        const lang = langOf(item);
+        const tab = $('ed-tab-name');
+        tab.textContent = `${courseLabel(item.course).toLowerCase()}.${lang.ext}`;
+        tab.parentElement.dataset.course = item.course; // タブの文字と上の線を、コースの色にする
+
+        const states = game.typer.states;
+        game.spans = new Array(item.text.length);
+        game.spanRows = new Array(item.text.length);
+        edCode.textContent = '';
+        edCode.dataset.course = item.course;
+        editorRows(item).forEach((row, n) => {
+            const { el, line } = makeEditorRow(n + 1);
+            if (row.kind === 'comment') {
+                line.classList.add('ed-comment');
+                line.textContent = row.text;
+            } else if (row.kind === 'closer') {
+                // 次の行に自動で出す閉じ括弧（打たなくてよい）
+                if (row.indent) line.appendChild(makeIndent(row.indent));
+                const span = document.createElement('span');
+                span.className = 'auto';
+                span.textContent = row.text;
+                line.appendChild(span);
+            } else if (row.kind === 'code') {
+                if (row.indent) line.appendChild(makeIndent(row.indent));
+                for (let i = row.from; i < row.to; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = item.text[i];
+                    span.className = states[i];
+                    line.appendChild(span);
+                    game.spans[i] = span;
+                    game.spanRows[i] = el;
+                }
+                // 改行の位置（text の中の空白）。画面には出さないが、打鍵の判定と位置をそろえるために置く
+                if (row.to < item.text.length) {
+                    const brk = document.createElement('span');
+                    brk.dataset.break = '';
+                    line.appendChild(brk);
+                    game.spans[row.to] = brk;
+                    game.spanRows[row.to] = el;
+                }
+            }
+            edCode.appendChild(el);
+        });
+        // 念のため: 測った高さに収まっていなければ、測り直す（画面の大きさが変わった直後など）
+        if (edCode.scrollHeight > edCode.clientHeight + 1) {
+            Object.keys(editorHeights).forEach(key => delete editorHeights[key]);
+            fitEditorHeight();
+        }
+        markActiveRow();
+        noteDisplay.className = '';
+        noteDisplay.textContent = '';
+    }
+
+    // 次に打つ文字がある行を、VS Code の現在行のように薄く強調する
+    function markActiveRow() {
+        const prev = edCode.querySelector('.ed-row.active');
+        const row = game.spanRows && game.spanRows[game.typer.charIdx];
+        if (prev && prev !== row) prev.classList.remove('active');
+        if (row) row.classList.add('active');
+    }
+
+    // 3 カウントの間は、空のエディタに数字を大きく出す
+    function renderEditorCountdown(count) {
+        const tab = $('ed-tab-name');
+        tab.textContent = 'untitled';
+        tab.parentElement.removeAttribute('data-course');
+        edCode.textContent = '';
+        edCode.removeAttribute('data-course');
+        const box = document.createElement('div');
+        box.className = 'ed-countdown';
+        box.textContent = count > 0 ? String(count) : 'GO!';
+        edCode.appendChild(box);
+        updateEditorStatus();
+    }
+
+    // ステータスバー: 左に進み具合、右にコース名（コースの色）と言語名
+    function updateEditorStatus() {
+        const { rules } = game;
+        const parts = [rules.words
+            ? `${Math.min(game.wordIdx + 1, rules.words)} / ${rules.words}`
+            : wordsText(game.wordIdx)];
+        if (rules.lives > 1) parts.push(`LIVES ${Math.max(0, rules.lives - game.missCount)}`);
+        $('ed-progress').textContent = parts.join('   ');
+        const item = game.target;
+        const course = $('ed-course');
+        course.textContent = item ? courseLabel(item.course) : '';
+        if (item) course.dataset.course = item.course;
+        else course.removeAttribute('data-course');
+        $('ed-lang').textContent = item ? langName(item.lang) : game.langData.name;
+    }
+
+    // エディタの高さを決める。全言語の全問題のうち、いちばん行数の多いもの（解説の折り返しを含む）が
+    // 収まる高さに固定するので、問題によって画面が伸び縮みしない。折り返しは幅と文字の大きさで変わるので、
+    // その組み合わせごとに測って覚える（画面の大きさが変わっている途中の値を、あとで使い回さないため）
+    const editorHeights = {};
+
+    function fitEditorHeight() {
+        const width = edCode.clientWidth;
+        if (!width) return;
+        const style = getComputedStyle(edCode);
+        const key = `${width}/${style.fontSize}/${style.lineHeight}`;
+        if (!editorHeights[key]) editorHeights[key] = measureEditor(width);
+        const { height, rows } = editorHeights[key];
+        edCode.style.height = `${height + parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)}px`;
+        edCode.dataset.rows = rows; // 確かめるときのための印（何行ぶんの高さか）
+    }
+
+    // 全問題を、見えない場所に実際と同じ形で並べて、いちばん高いものを測る
+    function measureEditor(width) {
+        const box = document.createElement('div');
+        box.className = 'ed-code ed-measure';
+        box.style.width = `${width}px`;
+        const items = Codtec.getPool(Codtec.get(Codtec.MIX_ID), 'all');
+        const blocks = items.map(item => {
+            const block = document.createElement('div');
+            editorRows(item).forEach((row, n) => {
+                const { el, line } = makeEditorRow(n + 1);
+                if (row.kind === 'comment') {
+                    line.classList.add('ed-comment');
+                    line.textContent = row.text;
+                } else if (row.kind === 'closer') {
+                    line.textContent = row.indent + row.text;
+                } else if (row.kind === 'code') {
+                    line.textContent = row.indent + item.text.slice(row.from, row.to);
+                }
+                block.appendChild(el);
+            });
+            box.appendChild(block);
+            return block;
+        });
+        editorBox.appendChild(box);
+        const height = blocks.reduce((max, block) => Math.max(max, block.offsetHeight), 0);
+        const lineHeight = parseFloat(getComputedStyle(box).lineHeight) || 1;
+        box.remove();
+        return { height, rows: Math.round(height / lineHeight) };
     }
 
     // いまの持ち時間（秒）。1 問クリアするごとに bonus 秒ずつ増え、
@@ -675,11 +893,11 @@
         const elapsed = elapsedSeconds();
         if (game.rules.seconds) {
             const remaining = Math.max(0, timeAllowed() - elapsed);
-            timerDisplay.textContent = `REMAINING: ${remaining.toFixed(2)}s`;
+            timerDisplay.textContent = game.editor ? `REMAINING ${remaining.toFixed(2)}s` : `REMAINING: ${remaining.toFixed(2)}s`;
             if (phase === 'playing' && hasFx()) updateDanger(remaining);
             if (remaining <= 0 && phase === 'playing') showEnding('timeup');
         } else {
-            timerDisplay.textContent = `TIME: ${elapsed.toFixed(2)}s`;
+            timerDisplay.textContent = game.editor ? `TIME ${elapsed.toFixed(2)}s` : `TIME: ${elapsed.toFixed(2)}s`;
         }
     }
 
@@ -727,77 +945,48 @@
 
         e.preventDefault(); // スペースでのスクロールやクイック検索を防ぐ
 
-        const target = game.target.text;
-        const span = game.spans[game.charIdx];
+        const t = game.typer;
+        const at = t.charIdx;
+        const result = CodtecTyping.press(t, e.key);
+        if (result === 'forgiven' || result === 'ignored') return;
 
-        if (e.key === target[game.charIdx]) {
-            game.totalTyped++;
-            // 先へ進んだので、打ち直しの見逃しは終わり。ただし空白のときは残す。
-            // 「} = x」のように飛び越えた先が空白だと、打ち直しの空白と区別がつかないため
-            if (e.key !== ' ') game.typeOver = [];
-            span.className = 'cleared';
-
-            // エディタモード: 開きを打ったら、対応する閉じ側を入力済みにする
-            const close = game.pairs[game.charIdx];
-            if (close !== undefined) {
-                game.autoFilled.add(close);
-                // EDITOR + FILL SPACE: 「{ x }」のように開きのすぐ後ろが空白の対では、閉じ側の手前の空白も入力済みにする
-                if (game.fillSpace && target[game.charIdx + 1] === ' ' && target[close - 1] === ' ' && close - 1 > game.charIdx + 1) {
-                    game.autoFilled.add(close - 1);
-                    game.spans[close - 1].className = 'auto';
+        if (result === 'miss') {
+            const span = game.spans[at];
+            game.missCount++;
+            game.wordMiss++;
+            span.className = 'current';
+            void span.offsetWidth; // アニメーションをやり直すための再描画
+            span.className = 'current miss';
+            if (game.rules.lives && game.missCount >= game.rules.lives) showEnding('dead');
+            else {
+                const lost = missPenalty();
+                if (lost > 0) {
+                    game.penaltyTotal += lost;
+                    flashTimer('penalty');
                 }
-                game.spans[close].className = 'auto';
+                updateProgress();
             }
-            game.charIdx++;
-
-            // 自動で入った閉じ側は飛び越える。癖で打ち直しても見逃せるよう、文字を覚えておく
-            while (game.autoFilled.has(game.charIdx)) {
-                game.spans[game.charIdx].className = 'cleared auto';
-                game.typeOver.push(target[game.charIdx]);
-                game.charIdx++;
-            }
-
-            if (game.charIdx < target.length) {
-                game.spans[game.charIdx].className = 'current';
-                return;
-            }
-            game.history.push({ item: game.target, misses: game.wordMiss, done: true });
-            const gained = wordBonus();
-            game.bonusTotal += gained;
-            game.wordIdx++;
-            bgFx.setLevel(game.wordIdx);
-            if (gained > 0) flashBonus();
-            showMilestone();
-            if (game.rules.words && game.wordIdx >= game.rules.words) showEnding('finish');
-            else setNextWord();
             return;
         }
 
-        // エディタモード: 自動で入った閉じ側や空白を、いつもの癖で打ち直したぶんは見逃す。
-        // 飛び越えた文字の途中から打ち直しても合うように、その文字までをまとめて消す
-        const typedOver = game.typeOver.indexOf(e.key);
-        if (typedOver !== -1) {
-            game.typeOver.splice(0, typedOver + 1);
-            return;
-        }
+        // 正しいキー。打った文字から、次に打つ文字（または最後）までの見た目を書き換える
+        game.totalTyped++;
+        const last = Math.min(t.charIdx, t.text.length - 1);
+        for (let i = at; i <= last; i++) game.spans[i].className = t.states[i];
+        // 自動で入った閉じ側は、この先の位置にもある
+        t.auto.forEach(i => { if (i > last) game.spans[i].className = t.states[i]; });
+        if (game.editor) markActiveRow();
 
-        // スペースが不要な場所でのスペースはミスに数えない
-        if (e.key === ' ') return;
-
-        game.missCount++;
-        game.wordMiss++;
-        span.className = 'current';
-        void span.offsetWidth; // アニメーションをやり直すための再描画
-        span.className = 'current miss';
-        if (game.rules.lives && game.missCount >= game.rules.lives) showEnding('dead');
-        else {
-            const lost = missPenalty();
-            if (lost > 0) {
-                game.penaltyTotal += lost;
-                flashTimer('penalty');
-            }
-            updateProgress();
-        }
+        if (result === 'hit') return;
+        game.history.push({ item: game.target, misses: game.wordMiss, done: true });
+        const gained = wordBonus();
+        game.bonusTotal += gained;
+        game.wordIdx++;
+        bgFx.setLevel(game.wordIdx);
+        if (gained > 0) flashBonus();
+        showMilestone();
+        if (game.rules.words && game.wordIdx >= game.rules.words) showEnding('finish');
+        else setNextWord();
     }
 
     // 持ち時間が増えたことを、タイマーの色で一瞬知らせる
@@ -835,8 +1024,19 @@
     }
 
     // ウィンドウの幅が変わったら、問題文の大きさを合わせ直す
+    // エディタでは、幅が変わると解説の折り返しが変わるので、エディタの高さを測り直す
+    // （全問題を測るので、幅が落ち着いてから 1 回だけ行う）
+    let resizeTimer = null;
     window.addEventListener('resize', () => {
-        if (phase === 'playing' || phase === 'paused') fitWordSize();
+        if (!game || !['countdown', 'playing', 'paused', 'ending'].includes(phase)) return;
+        if (!game.editor) {
+            if (phase !== 'countdown') fitWordSize();
+            return;
+        }
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (game && game.editor && !gameScreen.hidden) fitEditorHeight();
+        }, 150);
     });
 
     window.addEventListener('keydown', e => {
@@ -858,6 +1058,8 @@
                 break;
             case 'playing':
                 if (e.key === 'Escape') pauseGame();
+                // エディタでは、改行の位置で Enter や Tab を打つ人がいるので、ボタンの操作やフォーカスの移動に使わせない
+                else if (game.editor && (e.key === 'Enter' || e.key === 'Tab')) e.preventDefault();
                 else handleTyping(e);
                 break;
             case 'paused':
@@ -932,7 +1134,7 @@
         setAlerts(...(g.endKind && g.endKind !== 'finish' && FX_MODES.includes(g.mode.id) ? ['system-down'] : []));
 
         // 打ちかけで終わった問題も振り返りに入れる
-        const unfinished = g.target && g.charIdx < g.target.text.length && (g.charIdx > 0 || g.wordMiss > 0);
+        const unfinished = g.target && g.typer.charIdx < g.target.text.length && (g.typer.charIdx > 0 || g.wordMiss > 0);
         if (unfinished) g.history.push({ item: g.target, misses: g.wordMiss, done: false });
 
         const kpm = finalTime > 0 ? ((g.totalTyped / finalTime) * 60).toFixed(1) : '0.0';
@@ -1149,6 +1351,7 @@
         selection.picked = pickedIds();
         if (selection.lang === PICK_ID && selection.picked.length === 0) selection.lang = Codtec.languages[0].id;
         if (!getMode(selection.mode)) selection.mode = MODES[0].id;
+        if (OLD_INPUTS[selection.input]) selection.input = OLD_INPUTS[selection.input];
         if (!INPUTS.some(i => i.id === selection.input)) selection.input = INPUTS[0].id;
         fixCourse();
 

@@ -2,6 +2,8 @@ Codtec.register({
     id: 'sql',
     name: 'SQL',
     group: 'data',
+    ext: 'sql',
+    comment: '-- ',
     words: String.raw`
 @@ basics
 SELECT * FROM users;  ※ テーブルの全行・全列を取り出す

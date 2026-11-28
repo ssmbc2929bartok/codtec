@@ -2,6 +2,9 @@ Codtec.register({
     id: 'ruby',
     name: 'Ruby',
     group: 'script',
+    ext: 'rb',
+    comment: '# ',
+    indent: 2,
     words: String.raw`
 @@ basics
 puts "Hello, world!"  ※ 1 行出力する。括弧は省略できる
@@ -83,7 +86,7 @@ user&.profile&.name  ※ ぼっち演算子
 def valid? = !name.empty?  ※ 1 行で書くメソッド定義（エンドレスメソッド）
 nums.each_with_index do |n, i|  ※ 添字つきでたどる
 nums.inject(:+)  ※ 畳み込み。ここでは合計
-case x when 1..5 then "low" else "high" end  ※ case 式。範囲にも使える
+case x⏎when 1..5 then "low"⏎else "high"⏎end  ※ case 式。範囲にも使える
 module Greetable  ※ モジュール。機能をまとめてクラスに混ぜ込める
 include Comparable  ※ <=> を定義すれば比較演算子がすべて使える
 a, b = gets.split.map(&:to_i)  ※ 空白区切りの入力を 2 つの整数にする
@@ -123,7 +126,7 @@ bundle exec rspec  ※ RSpec のテストを実行する
 expect(user.name).to eq("Alice")  ※ RSpec
 gem "rails", "~> 7.1"  ※ Gemfile。7.1 系の最新を使う指定
 bundle install  ※ Gemfile の依存を入れる
-get "/" do "Hello" end  ※ Sinatra
+get "/" do⏎→"Hello"⏎end  ※ Sinatra
 rubocop -A  ※ コードの書き方を検査して自動で直す
 `,
 });

@@ -2,6 +2,8 @@ Codtec.register({
     id: 'lua',
     name: 'Lua',
     group: 'script',
+    ext: 'lua',
+    comment: '-- ',
     words: String.raw`
 @@ basics
 print("Hello, world!")  ※ 1 行出力する
@@ -13,7 +15,7 @@ if x > 0 then  ※ 条件分岐。then が必要
 elseif x == 0 then  ※ elseif は 1 語で書く
 for i = 1, 10 do  ※ 1 から 10 までくり返す
 while n > 0 do  ※ 条件が真の間くり返す
-local t = {1, 2, 3}  ※ テーブル。配列としても辞書としても使う
+local t = { 1, 2, 3 }  ※ テーブル。配列としても辞書としても使う
 local user = { name = "Alice", age = 20 }  ※ キーつきのテーブル
 print("name: " .. user.name)  ※ 文字列の連結は ..
 x = x + 1  ※ += はないので、こう書く
@@ -27,7 +29,7 @@ table.insert(t, 1, value)  ※ 先頭に挿入する
 table.remove(t)  ※ 末尾を取り出す。スタックとして使える
 table.remove(t, 1)  ※ 先頭を取り出す。キューとして使える
 table.sort(t)  ※ 昇順に並べ替える
-table.sort(t, function(a, b) return a > b end)  ※ 比較関数を渡して降順に並べる
+table.sort(t, function(a, b)⏎→return a > b⏎end)  ※ 比較関数を渡して降順に並べる
 table.concat(t, ", ")  ※ 要素を区切り文字でつなげる
 table.unpack(t)  ※ テーブルの要素を複数の値として展開する
 #t  ※ テーブルの長さ
@@ -77,7 +79,7 @@ for k, v in pairs(t) do  ※ テーブルの全要素をたどる。順序は決
 local name = opts.name or "guest"  ※ or で既定値を与える定番
 if x ~= nil then  ※ 「等しくない」は ~=
 local a, b = f()  ※ 複数の値を返せる
-function obj:method() return self.x end  ※ コロンで定義すると self が自動で渡る
+function obj:method()⏎→return self.x⏎end  ※ コロンで定義すると self が自動で渡る
 local M = {}  ※ モジュール用のテーブルを作る
 return M  ※ ファイルの最後でモジュールを返す
 repeat n = n - 1 until n == 0  ※ 後判定のループ
@@ -87,12 +89,12 @@ local function sum(...)  ※ 可変長引数を受け取る関数
 local t2 = { [1] = "a", ["key"] = "b" }  ※ キーを角括弧で明示する書き方
 a, b = b, a  ※ 多重代入で値を入れ替える
 local n = cond and 1 or 0  ※ and と or で三項演算子の代わりにする
-local add = function(a, b) return a + b end  ※ 関数は値。変数に入れられる
+local add = function(a, b)⏎→return a + b⏎end  ※ 関数は値。変数に入れられる
 
 @@ advanced
 setmetatable(obj, { __index = Class })  ※ メタテーブル。クラスや継承を作る土台
 Class.__index = Class  ※ クラス風の書き方の定番
-__add = function(a, b) return a.x + b.x end  ※ + 演算子の動作を定義するメタメソッド
+__add = function(a, b)⏎→return a.x + b.x⏎end  ※ + 演算子の動作を定義するメタメソッド
 local co = coroutine.create(fn)  ※ コルーチンを作る
 coroutine.yield(value)  ※ コルーチンを中断して値を返す
 coroutine.resume(co)  ※ コルーチンを再開する
@@ -105,8 +107,8 @@ rawget(t, key)  ※ メタテーブルを通さずに値を読む
 goto continue  ※ continue がないので goto で代用する
 ::continue::  ※ goto の飛び先になるラベル
 local _ENV = { print = print }  ※ 使えるグローバルを制限する（サンドボックス）
-__tostring = function(self) return self.name end  ※ tostring の結果を決めるメタメソッド
-__call = function(self, x) return x * 2 end  ※ テーブルを関数のように呼べるようにする
+__tostring = function(self)⏎→return self.name⏎end  ※ tostring の結果を決めるメタメソッド
+__call = function(self, x)⏎→return x * 2⏎end  ※ テーブルを関数のように呼べるようにする
 collectgarbage("count")  ※ 使用中のメモリ量を調べる
 
 @@ ecosystem

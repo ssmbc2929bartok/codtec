@@ -2,6 +2,8 @@ Codtec.register({
     id: 'git',
     name: 'Git',
     group: 'tools',
+    ext: 'git',
+    comment: '# ',
     words: String.raw`
 @@ basics
 git init  ※ いまのディレクトリをリポジトリにする

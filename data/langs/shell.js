@@ -2,6 +2,9 @@ Codtec.register({
     id: 'shell',
     name: 'Shell / Linux',
     group: 'tools',
+    ext: 'sh',
+    comment: '# ',
+    indent: 2,
     words: String.raw`
 @@ basics
 ls -la  ※ 隠しファイルも含めて詳しく一覧する
@@ -116,7 +119,7 @@ sed -i 's/foo/bar/g' config.yml  ※ ファイルの中身を直接置き換え�
 sort | uniq -c | sort -rn | head  ※ 出現回数の多い順に上位を出す定番
 [[ "$s" =~ ^[0-9]+$ ]]  ※ 正規表現で数字だけかを判定する
 "\${arr[@]}"  ※ 配列の全要素を 1 つずつ展開する
-case "$1" in start) run ;; *) usage ;; esac  ※ 引数で処理を分ける
+case "$1" in⏎→start) run ;;⏎→*) usage ;;⏎esac  ※ 引数で処理を分ける
 diff <(sort a.txt) <(sort b.txt)  ※ プロセス置換
 nohup ./server > /dev/null 2>&1 &  ※ ログアウトしても動き続けるよう裏で起動する
 cut -d: -f1 /etc/passwd  ※ 区切り文字で分けて 1 列目を取り出す

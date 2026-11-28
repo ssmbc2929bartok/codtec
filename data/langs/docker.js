@@ -2,6 +2,8 @@ Codtec.register({
     id: 'docker',
     name: 'Docker',
     group: 'tools',
+    ext: 'dockerfile',
+    comment: '# ',
     words: String.raw`
 @@ basics
 docker run hello-world  ※ イメージからコンテナを作って動かす

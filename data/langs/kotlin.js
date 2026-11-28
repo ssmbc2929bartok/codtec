@@ -2,6 +2,8 @@ Codtec.register({
     id: 'kotlin',
     name: 'Kotlin',
     group: 'app',
+    ext: 'kt',
+    comment: '// ',
     words: String.raw`
 @@ basics
 fun main() {  ※ プログラムの入口
@@ -96,7 +98,7 @@ System.currentTimeMillis()  ※ 現在時刻をミリ秒で返す
 @@ features
 val len = s?.length ?: 0  ※ セーフコールとエルビス演算子
 data class Point(val x: Int, val y: Int)  ※ equals や copy が自動で付くデータ用クラス
-when (x) { is String -> x.length else -> 0 }  ※ when 式。型の判定後は自動でキャストされる
+when (x) {⏎→is String -> x.length⏎→else -> 0⏎}  ※ when 式。型の判定後は自動でキャストされる
 list.filter { it > 0 }.map { it * 2 }  ※ ラムダの引数が 1 つなら it で書ける
 fun String.shout() = uppercase() + "!"  ※ 拡張関数
 object Config {  ※ シングルトンを宣言する
@@ -132,16 +134,16 @@ by Delegates.observable(0) { _, old, new -> }  ※ 値が変わるたびに通�
 var text by remember { mutableStateOf("") }  ※ Jetpack Compose
 Column(modifier = Modifier.padding(16.dp)) {  ※ Compose。子要素を縦に並べる
 class MainActivity : ComponentActivity() {  ※ Android の画面（Activity）
-setContent { MyAppTheme { Greeting() } }  ※ Compose の UI を Activity に表示する
+setContent {⏎→MyAppTheme {⏎→→Greeting()⏎→}⏎}  ※ Compose の UI を Activity に表示する
 viewModelScope.launch {  ※ ViewModel と寿命を合わせたコルーチン
 val uiState: StateFlow<UiState>  ※ 画面の状態を公開する定番の型
 @HiltViewModel  ※ Hilt。ViewModel に依存性を注入する
 @Serializable  ※ kotlinx.serialization で JSON などに変換できるようにする
 implementation("io.ktor:ktor-server-core")  ※ Gradle（Kotlin DSL）で依存関係を足す
-routing { get("/") { call.respondText("ok") } }  ※ Ktor
+routing {⏎→get("/") {⏎→→call.respondText("ok")⏎→}⏎}  ※ Ktor
 ./gradlew assembleDebug  ※ Android のデバッグ版をビルドする
-plugins { kotlin("jvm") version "2.0.0" }  ※ Gradle で Kotlin プラグインを有効にする
+plugins {⏎→kotlin("jvm") version "2.0.0"⏎}  ※ Gradle で Kotlin プラグインを有効にする
 @Dao interface UserDao {  ※ Room
-LazyColumn { items(users) { UserRow(it) } }  ※ Compose。画面に見える分だけ描くリスト
+LazyColumn {⏎→items(users) { UserRow(it) }⏎}  ※ Compose。画面に見える分だけ描くリスト
 `,
 });

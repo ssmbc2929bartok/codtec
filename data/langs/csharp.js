@@ -2,6 +2,8 @@ Codtec.register({
     id: 'csharp',
     name: 'C#',
     group: 'app',
+    ext: 'cs',
+    comment: '// ',
     words: String.raw`
 @@ basics
 using System;  ※ Console などの基本機能を使えるようにする
@@ -120,10 +122,10 @@ throw new ArgumentNullException(nameof(arg));  ※ 引数が null のときの�
 public async Task<string> GetAsync()  ※ 非同期メソッド。Task を返す
 await Task.WhenAll(tasks);  ※ 複数の非同期処理がすべて終わるのを待つ
 where T : class, new()  ※ ジェネリクスの型制約
-IEnumerable<int> Range() { yield return 1; }  ※ イテレータ。値を 1 つずつ返す
+IEnumerable<int> Range()⏎{⏎→yield return 1;⏎}  ※ イテレータ。値を 1 つずつ返す
 Func<int, int> square = x => x * x;  ※ 関数を値として持つデリゲート型
 Span<byte> buffer = stackalloc byte[256];  ※ スタック上のバッファ。GC の負担を避ける
-lock (_gate) { _count++; }  ※ 排他制御
+lock (_gate)⏎{⏎→_count++;⏎}  ※ 排他制御
 public static T Max<T>(T a, T b)  ※ ジェネリックメソッド
 x switch { 0 => "zero", _ => "many" }  ※ switch 式。値を返すパターンマッチ
 [Obsolete("Use NewMethod instead")]  ※ 非推奨の印。使うと警告が出る

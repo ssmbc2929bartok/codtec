@@ -2,6 +2,8 @@ Codtec.register({
     id: 'java',
     name: 'Java',
     group: 'app',
+    ext: 'java',
+    comment: '// ',
     words: String.raw`
 @@ basics
 public class Main {  ※ クラスの定義。ファイル名と同じ名前にする

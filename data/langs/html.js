@@ -2,6 +2,9 @@ Codtec.register({
     id: 'html',
     name: 'HTML',
     group: 'web',
+    ext: 'html',
+    comment: ['<!-- ', ' -->'],
+    indent: 2,
     words: String.raw`
 @@ basics
 <!DOCTYPE html>  ※ HTML5 の文書であることを宣言する
@@ -103,7 +106,7 @@ data-user-id="42"  ※ 独自のデータ属性。JavaScript から dataset で�
 
 @@ ecosystem
 <div className="card" onClick={handleClick}>  ※ JSX
-{items.map(item => <li key={item.id} />)}  ※ JSX でリストを描く。key が必要
+{items.map((item) => <li key={item.id} />)}  ※ JSX でリストを描く。key が必要
 <div v-if="visible" :class="{ active }">  ※ Vue
 <li v-for="item in items" :key="item.id">  ※ Vue のくり返し表示
 <button @click="count++">  ※ Vue のクリックイベント

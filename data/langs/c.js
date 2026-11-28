@@ -2,6 +2,8 @@ Codtec.register({
     id: 'c',
     name: 'C',
     group: 'systems',
+    ext: 'c',
+    comment: '// ',
     words: String.raw`
 @@ basics
 #include <stdio.h>  ※ 標準入出力（printf など）を使うためのヘッダ
@@ -14,7 +16,7 @@ while (*p != '\0') p++;  ※ 文字列の終端までポインタを進める
 char buf[256];  ※ 256 バイトの文字配列。文字列の入れ物
 #define MAX_N 100000  ※ マクロで定数に名前を付ける
 if (argc < 2) return 1;  ※ コマンドライン引数が足りなければ異常終了
-switch (c) { case 'a': break; }  ※ 値で分岐する。break を忘れると次へ落ちる
+switch (c) {⏎case 'a':⏎→break;⏎}  ※ 値で分岐する。break を忘れると次へ落ちる
 unsigned long long  ※ 64 ビット以上の符号なし整数型
 double avg = (double)sum / n;  ※ キャストして整数どうしの割り算を避ける
 int a[3] = {1, 2, 3};  ※ 配列の宣言と初期化
@@ -62,7 +64,7 @@ rand() % 6 + 1  ※ 1 から 6 の乱数。サイコロ
 srand(time(NULL));  ※ 乱数の種を現在時刻で初期化する
 exit(EXIT_FAILURE);  ※ プログラムを異常終了させる
 FILE *fp = fopen("data.txt", "r");  ※ ファイルを読み取り用に開く
-if (fp == NULL) { perror("fopen"); }  ※ 開けなかったら理由を表示する
+if (fp == NULL) {⏎→perror("fopen");⏎}  ※ 開けなかったら理由を表示する
 fclose(fp);  ※ ファイルを閉じる
 fread(buf, 1, sizeof(buf), fp)  ※ バイト単位でまとめて読む
 fwrite(data, sizeof(int), n, fp)  ※ バイナリのまま書き込む
@@ -80,7 +82,7 @@ system("ls");  ※ シェルのコマンドを実行する
 
 @@ features
 int *p = malloc(n * sizeof *p);  ※ 型ではなく *p のサイズを取る書き方
-free(p); p = NULL;  ※ 解放後に NULL を入れて二重解放を防ぐ
+free(p);⏎p = NULL;  ※ 解放後に NULL を入れて二重解放を防ぐ
 typedef struct node Node;  ※ 構造体に短い別名を付ける
 struct node *next;  ※ 自分と同じ型へのポインタ。連結リストの基本
 p->next = head;  ※ ポインタ経由でメンバにアクセスする演算子
@@ -101,7 +103,7 @@ volatile uint32_t *reg;  ※ 最適化で読み書きを省かせない。レジ
 #pragma once  ※ インクルードガードの簡単な書き方（処理系の拡張）
 __attribute__((packed))  ※ 構造体の詰め物をなくす GCC 拡張
 fprintf(stderr, "%s\n", strerror(errno));  ※ エラー番号を文章にして標準エラーへ出す
-union { float f; uint32_t u; } v;  ※ 共用体。同じメモリを別の型として読む
+union {⏎→float f;⏎→uint32_t u;⏎} v;  ※ 共用体。同じメモリを別の型として読む
 x & (1u << n)  ※ n 番目のビットが立っているかを調べる
 do {} while (0)  ※ マクロを 1 文として扱わせる定番
 va_start(ap, fmt);  ※ 可変長引数の読み取りを始める

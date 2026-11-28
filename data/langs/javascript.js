@@ -2,12 +2,15 @@ Codtec.register({
     id: 'js',
     name: 'JavaScript',
     group: 'web',
+    ext: 'js',
+    comment: '// ',
+    indent: 2,
     words: String.raw`
 @@ basics
 console.log("Hello, world!");  ※ コンソールに出力する
 const name = "JS";  ※ const は再代入できない変数
 let count = 0;  ※ let は再代入できる変数
-function add(a, b) { return a + b; }  ※ 関数の定義
+function add(a, b) {⏎→return a + b;⏎}  ※ 関数の定義
 if (x === null) {  ※ === は型も含めて比較する
 for (let i = 0; i < n; i++) {  ※ 基本の for 文
 for (const item of items) {  ※ 配列などの全要素をたどる
@@ -30,16 +33,16 @@ nums.slice(1, 3)  ※ 一部を切り出した新しい配列を返す
 nums.splice(1, 2)  ※ 元の配列から要素を取り除く
 nums.indexOf(3)  ※ 値の位置。なければ -1
 arr.includes(x)  ※ 含まれているか
-nums.find(n => n > 1)  ※ 条件に合う最初の要素
-nums.findIndex(n => n > 1)  ※ 条件に合う最初の位置
-nums.some(n => n < 0)  ※ 1 つでも条件を満たせば true
-nums.every(n => n > 0)  ※ 全部が条件を満たせば true
+nums.find((n) => n > 1)  ※ 条件に合う最初の要素
+nums.findIndex((n) => n > 1)  ※ 条件に合う最初の位置
+nums.some((n) => n < 0)  ※ 1 つでも条件を満たせば true
+nums.every((n) => n > 0)  ※ 全部が条件を満たせば true
 nums.sort((a, b) => a - b)  ※ 数値の昇順。比較関数がないと文字列順になる
 nums.toSorted((a, b) => b - a)  ※ 元の配列を変えずに並べ替える
 nums.reverse()  ※ その場で逆順にする
 nums.join(", ")  ※ 区切り文字でつなげて文字列にする
 nums.flat()  ※ 入れ子の配列を 1 段平らにする
-nums.flatMap(n => [n, n * 2])  ※ 変換してから平らにする
+nums.flatMap((n) => [n, n * 2])  ※ 変換してから平らにする
 nums.reduce((sum, n) => sum + n, 0)  ※ 畳み込み。ここでは合計
 [...a, ...b]  ※ スプレッド構文で配列をつなげる
 Array.isArray(value)  ※ 配列かどうか
@@ -81,17 +84,17 @@ const add = (a, b) => a + b;  ※ アロー関数
 const { name, age } = user;  ※ 分割代入
 const [first, ...rest] = nums;  ※ 先頭と残りに分けて受け取る
 console.log(\`Hello, \${name}!\`);  ※ テンプレートリテラル
-nums.map(n => n * 2).filter(n => n > 2)  ※ 変換と絞り込みをつなげる
+nums.map((n) => n * 2).filter((n) => n > 2)  ※ 変換と絞り込みをつなげる
 const copy = { ...user, age: 21 };  ※ スプレッド構文
 user?.profile?.name ?? "guest"  ※ 途中が null でも落ちない。なければ既定値
 el.addEventListener("click", onClick);  ※ イベントが起きたときの処理を登録する
 export default class App {  ※ モジュールの既定のエクスポート
 import { useState } from "react";  ※ 名前付きインポート
 x == null  ※ null と undefined の両方に一致する
-const fn = function () { return this; };  ※ function の this は呼び出し方で決まる
+const fn = function () {⏎→return this;⏎};  ※ function の this は呼び出し方で決まる
 count ||= 1;  ※ 偽の値のときだけ代入する
 const { data = [] } = res;  ※ 分割代入に既定値を付ける
-label: for (;;) { break label; }  ※ ラベルつき break。入れ子のループを抜ける
+label: for (;;) {⏎→break label;⏎}  ※ ラベルつき break。入れ子のループを抜ける
 if (!value) return;  ※ 偽の値なら早期リターン
 
 @@ advanced
@@ -100,12 +103,12 @@ const res = await fetch(url);  ※ HTTP リクエストの完了を待つ
 await Promise.all(tasks);  ※ 複数の非同期処理を並行に実行して全部待つ
 new Promise((resolve, reject) => {});  ※ Promise を自分で作る
 try {} catch (err) {} finally {}  ※ 例外処理。finally は必ず実行される
-function* gen() { yield 1; }  ※ ジェネレータ関数
+function* gen() {⏎→yield 1;⏎}  ※ ジェネレータ関数
 for await (const chunk of stream) {  ※ 非同期に届く値を順に受け取る
-class Foo extends Bar { #secret = 1; }  ※ 継承と、# で始まる非公開フィールド
+class Foo extends Bar {⏎→#secret = 1;⏎}  ※ 継承と、# で始まる非公開フィールド
 static get instance() {  ※ 静的なゲッター。シングルトンで使う
 Object.freeze(config);  ※ オブジェクトを変更できなくする
-new Proxy(target, { get(t, k) { return t[k]; } })  ※ プロパティへのアクセスに処理を挟む
+new Proxy(target, {⏎→get(t, k) {⏎→→return t[k];⏎→}⏎})  ※ プロパティへのアクセスに処理を挟む
 fn.call(this, ...args)  ※ this を指定して関数を呼ぶ
 const cache = new WeakMap();  ※ キーが回収されると一緒に消えるマップ
 Symbol.iterator  ※ for...of でたどれるようにするための鍵
@@ -116,7 +119,7 @@ globalThis  ※ どの環境でも使えるグローバルオブジェクト
 
 @@ ecosystem
 const [count, setCount] = useState(0);  ※ React
-useEffect(() => { load(); }, [id]);  ※ React。id が変わるたびに実行する副作用
+useEffect(() => {⏎→load();⏎}, [id]);  ※ React。id が変わるたびに実行する副作用
 return <Button onClick={handleClick} />;  ※ JSX。JavaScript の中に書く UI
 export default function Page({ params }) {  ※ Next.js
 const count = ref(0);  ※ Vue

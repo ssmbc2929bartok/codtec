@@ -240,10 +240,11 @@ kbd {
    出たり消えたりしてもほかの表示は動かない */
 #game-screen.has-toast { padding-bottom: 60px; }
 .toast {
+    --toast-x: -50%; /* 横の位置のずらし方。エディタでは左端にそろえるので 0 にする */
     position: absolute;
     bottom: 6px;
     left: 50%;
-    transform: translateX(-50%);
+    transform: translateX(var(--toast-x));
     padding: 8px 20px;
     border: 2px solid var(--accent-cyan);
     border-radius: 9999px;
@@ -262,11 +263,11 @@ kbd {
 .toast.warn.show { animation: toast 2.6s ease-out forwards, toast-glow-warn 0.5s ease-in-out 0.3s 3; }
 /* 小さく現れて一度大きく弾み、しばらく光ってから、上へ消える */
 @keyframes toast {
-    0% { opacity: 0; transform: translate(-50%, 14px) scale(0.6); }
-    10% { opacity: 1; transform: translate(-50%, 0) scale(1.14); }
-    18% { transform: translate(-50%, 0) scale(1); }
-    82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-    100% { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
+    0% { opacity: 0; transform: translate(var(--toast-x), 14px) scale(0.6); }
+    10% { opacity: 1; transform: translate(var(--toast-x), 0) scale(1.14); }
+    18% { transform: translate(var(--toast-x), 0) scale(1); }
+    82% { opacity: 1; transform: translate(var(--toast-x), 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--toast-x), -12px) scale(0.96); }
 }
 @keyframes toast-glow {
     0%, 100% { box-shadow: 0 0 0 rgba(0, 255, 204, 0); }
@@ -335,6 +336,136 @@ kbd {
     75% { transform: translateX(-4px); }
 }
 @keyframes blink { 50% { opacity: 0.25; } }
+
+/* --- エディタ画面（EDITOR のとき。VS Code 風） --- */
+/* NORMAL の表示を隠し、エディタの枠だけを出す */
+#game-screen.editor-mode > .game-header,
+#game-screen.editor-mode > #course-tag,
+#game-screen.editor-mode > #word-display { display: none; }
+#game-screen.editor-mode { padding-bottom: 0; }
+
+.editor {
+    --ed-size: 19px;       /* コードの文字の大きさ（固定） */
+    --ed-lh: 1.6;          /* 行の高さ */
+    --ed-bg: #0d1117;
+    --ed-bar: #161b22;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--ed-bg);
+    text-align: left;
+}
+
+/* 上のタブ */
+.ed-tabs {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 40px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 8px 8px 0 0;
+    background: var(--ed-bar);
+}
+.ed-tab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 16px;
+    border-right: 1px solid var(--border);
+    border-top: 2px solid var(--course, var(--accent-blue));
+    border-radius: 8px 0 0 0;
+    background: var(--ed-bg);
+    margin-bottom: -1px; /* 選ばれているタブは、下の線を消してエディタとつなげる */
+    font-size: 0.9rem;
+}
+.ed-tab-name { color: var(--course, var(--muted)); }
+.ed-tab-close { color: #6e7681; font-size: 1rem; }
+.ed-tab-slot { display: flex; align-items: center; padding: 4px 8px; }
+.ed-tab-slot .btn-ghost { padding: 4px 10px; font-size: 0.75rem; }
+
+/* コードの欄。高さは script.js が、全問題の中でいちばん行数の多いものに合わせて固定する */
+.ed-code {
+    position: relative;
+    padding: 10px 0;
+    font-size: var(--ed-size);
+    line-height: var(--ed-lh);
+    overflow: hidden;
+}
+.ed-row { display: grid; grid-template-columns: 4ch minmax(0, 1fr); column-gap: 18px; }
+.ed-row.active { background: rgba(255, 255, 255, 0.04); }
+.ed-ln { color: #6e7681; text-align: right; user-select: none; }
+.ed-row.active .ed-ln { color: var(--text); }
+.ed-line {
+    min-height: calc(var(--ed-size) * var(--ed-lh));
+    padding-right: 16px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+}
+.ed-comment { color: #6a9955; }
+.ed-line span { color: #888; }
+.ed-line span[data-break] { display: none; }
+.ed-line span.cleared { color: var(--course, #00ff00); }
+/* 次に打つ文字。左に縦線のカーソルを出す */
+.ed-line span.current { color: #fff; box-shadow: inset 2px 0 0 var(--accent-cyan); background: rgba(0, 255, 204, 0.12); }
+/* 自動で入った閉じ側（まだ通り過ぎていないものは薄く、通り過ぎたら少し薄いまま） */
+.ed-line span.auto { color: var(--course, #00ff00); opacity: 0.45; }
+.ed-line span.cleared.auto { opacity: 0.7; }
+.ed-line span.miss {
+    display: inline-block;
+    background-color: #ff0000;
+    color: #fff;
+    animation: shake 0.12s;
+}
+/* 測るための見えない複製（script.js が一時的に作る） */
+.ed-measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: auto !important;
+    padding: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+.ed-countdown {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    color: #fff;
+}
+
+/* 解説の欄の代わりに、IME の注意や終わりの表示を出す 1 行 */
+.ed-panel { border-top: 1px solid var(--border); padding: 4px 16px; }
+.ed-panel #note-display { min-height: 1.5em; margin: 0; font-size: 0.9rem; text-align: left; }
+.ed-panel #note-display:not(:empty)::before { content: '> '; color: #6e7681; }
+
+/* 下のステータスバー */
+.ed-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    padding: 4px 16px;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 8px 8px;
+    background: var(--ed-bar);
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.ed-status-left, .ed-status-right { display: flex; align-items: baseline; gap: 18px; }
+.ed-timer-slot { position: relative; }
+.ed-timer-slot #timer-display { font-size: 1.25rem; white-space: nowrap; }
+.ed-timer-slot #timer-display.ending { font-size: 1.3rem; letter-spacing: 4px; }
+.ed-progress { font-variant-numeric: tabular-nums; white-space: pre; }
+.ed-course { color: var(--course, var(--muted)); font-weight: bold; letter-spacing: 1px; }
+/* 知らせは、タイマーのすぐ上に左端をそろえて出す */
+.ed-timer-slot .toast { --toast-x: 0; left: -6px; bottom: calc(100% + 12px); }
+body.system-halt .ed-status { color: var(--error-red); }
 
 /* --- 一時停止 --- */
 #pause-overlay {
@@ -568,7 +699,8 @@ body.system-halt #game-container {
     box-shadow: 0 0 60px rgba(255, 0, 0, 0.75);
     animation: halt-glitch 0.5s steps(1, end) 2;
 }
-body.system-halt #word-display { animation: halt-fade 1s ease-out forwards; }
+body.system-halt #word-display,
+body.system-halt #ed-code { animation: halt-fade 1s ease-out forwards; }
 body.system-halt #game-info { color: var(--error-red); }
 
 /* 結果画面: 止まったあとの、赤く沈んだ状態 */
@@ -640,6 +772,13 @@ body.system-down #game-container { border-color: #8b1a1a; box-shadow: 0 0 40px r
     .key-hint { display: none; }
     .custom-panel { grid-template-columns: 1fr; }
     .review-note { margin-left: 0; }
+    .editor { --ed-size: 14px; }
+    .ed-row { grid-template-columns: 3ch minmax(0, 1fr); column-gap: 10px; }
+    .ed-tab { padding: 0 10px; }
+    .ed-status, .ed-panel { padding-left: 10px; padding-right: 10px; }
+    .ed-status-left, .ed-status-right { gap: 12px; }
+    .ed-timer-slot #timer-display { font-size: 1.05rem; }
+    .ed-timer-slot .toast { font-size: 0.85rem; padding: 6px 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

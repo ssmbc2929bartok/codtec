@@ -2,6 +2,8 @@ Codtec.register({
     id: 'rust',
     name: 'Rust',
     group: 'systems',
+    ext: 'rs',
+    comment: '// ',
     words: String.raw`
 @@ basics
 fn main() {  ※ プログラムの入口
@@ -10,13 +12,13 @@ let mut x = 5;  ※ 変数は既定で不変。mut を付けると書き換え�
 let v: Vec<i32> = Vec::new();  ※ 空の可変長配列を作る
 for i in 0..n {  ※ 0 から n-1 までくり返す
 if let Some(x) = opt {  ※ Option に値があるときだけ取り出して処理する
-match x { 0 => "zero", _ => "other" }  ※ パターンマッチ。_ は「それ以外」
-struct Point { x: f64, y: f64 }  ※ 構造体の定義
+match x {⏎→0 => "zero",⏎→_ => "other"⏎}  ※ パターンマッチ。_ は「それ以外」
+struct Point {⏎→x: f64,⏎→y: f64⏎}  ※ 構造体の定義
 impl Point {  ※ 型にメソッドを実装するブロック
 pub fn new() -> Self {  ※ コンストラクタにあたる関連関数の慣例
 use std::collections::HashMap;  ※ ハッシュマップを使えるようにする
 let s = String::from("hello");  ※ ヒープに置かれる所有権つきの文字列
-loop { break; }  ※ 無限ループ。break で抜ける
+loop {⏎→break;⏎}  ※ 無限ループ。break で抜ける
 v.iter().map(|x| x * 2).collect()  ※ イテレータで変換して集め直す
 
 @@ stdlib
@@ -103,8 +105,8 @@ let y = s.clone();  ※ 所有権を移さずに複製する
 impl Drop for Guard {  ※ スコープを抜けるときの後始末を書く
 let n: i32 = s.trim().parse()?;  ※ ? でエラーを呼び出し元へ返す
 .unwrap_or_default()  ※ 値がなければその型の既定値を使う
-enum Shape { Circle(f64), Rect(f64, f64) }  ※ データを持てる列挙型（直和型）
-trait Animal { fn name(&self) -> String; }  ※ トレイト。型が持つべき振る舞いの定義
+enum Shape {⏎→Circle(f64),⏎→Rect(f64, f64)⏎}  ※ データを持てる列挙型（直和型）
+trait Animal {⏎→fn name(&self) -> String;⏎}  ※ トレイト。型が持つべき振る舞いの定義
 where T: Clone + Send + 'static  ※ ジェネリクスの型に付ける条件（トレイト境界）
 let Some(x) = it.next() else { return };  ※ let-else。取り出せなければ早期リターン
 let len = s.len() as u32;  ※ as で数値型を変換する

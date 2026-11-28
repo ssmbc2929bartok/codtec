@@ -2,6 +2,9 @@ Codtec.register({
     id: 'r',
     name: 'R',
     group: 'data',
+    ext: 'R',
+    comment: '# ',
+    indent: 2,
     words: String.raw`
 @@ basics
 x <- 42  ※ 代入は <- が慣例

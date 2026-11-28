@@ -2,6 +2,9 @@ Codtec.register({
     id: 'elixir',
     name: 'Elixir',
     group: 'data',
+    ext: 'ex',
+    comment: '# ',
+    indent: 2,
     words: String.raw`
 @@ basics
 IO.puts("Hello, world!")  ※ 1 行出力する
@@ -101,7 +104,7 @@ defstruct [:name, age: 0]  ※ 構造体の定義
 
 @@ advanced
 spawn(fn -> send(parent, {:done, self()}) end)  ※ プロセスを起動してメッセージを送る
-receive do {:done, pid} -> pid after 1000 -> nil end  ※ メッセージを待つ。1 秒でタイムアウト
+receive do⏎→{:done, pid} -> pid⏎after⏎→1000 -> nil⏎end  ※ メッセージを待つ。1 秒でタイムアウト
 use GenServer  ※ 状態を持つサーバープロセスの定番の仕組み
 def handle_call(:get, _from, state) do  ※ 同期の呼び出しを処理する GenServer のコールバック
 {:reply, state, state}  ※ 返す値と次の状態を返す

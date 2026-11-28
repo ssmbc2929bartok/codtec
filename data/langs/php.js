@@ -2,6 +2,8 @@ Codtec.register({
     id: 'php',
     name: 'PHP',
     group: 'script',
+    ext: 'php',
+    comment: '// ',
     words: String.raw`
 @@ basics
 <?php  ※ PHP のコードの始まり
@@ -92,18 +94,18 @@ $a <=> $b  ※ 宇宙船演算子。大小を -1、0、1 で返す
 
 @@ advanced
 match ($status) { 200 => "ok", default => "ng" }  ※ match 式。厳密に比較して値を返す
-enum Suit: string { case Hearts = "H"; }  ※ 値つきの列挙型（PHP 8.1）
+enum Suit: string⏎{⏎→case Hearts = "H";⏎}  ※ 値つきの列挙型（PHP 8.1）
 readonly class Point  ※ 全プロパティが読み取り専用のクラス
 abstract public function handle(): void;  ※ 抽象メソッド。子クラスが実装する
 trait Loggable {  ※ トレイト。メソッドをクラスに混ぜ込む
 static::create()  ※ 遅延静的束縛
-function gen() { yield 1; yield 2; }  ※ ジェネレータ。値を 1 つずつ返す
+function gen()⏎{⏎→yield 1;⏎→yield 2;⏎}  ※ ジェネレータ。値を 1 つずつ返す
 try {} catch (PDOException $e) {}  ※ データベースの例外を捕まえる
 #[Route("/users", methods: ["GET"])]  ※ アトリビュート。Symfony のルーティング
 array_filter($a, fn($v) => $v > 0)  ※ 条件に合う要素だけ残す
 public function __get(string $key)  ※ 存在しないプロパティの読み取りを受ける
 $pdo->prepare("SELECT * FROM users WHERE id = ?")  ※ プリペアドステートメント。SQL インジェクション対策
-interface HasName { public function name(): string; }  ※ インターフェース
+interface HasName⏎{⏎→public function name(): string;⏎}  ※ インターフェース
 usort($users, fn($a, $b) => $a->age <=> $b->age);  ※ 比較関数を渡して並べ替える
 password_hash($pw, PASSWORD_DEFAULT)  ※ パスワードを安全にハッシュ化する
 

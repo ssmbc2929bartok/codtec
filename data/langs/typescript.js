@@ -2,13 +2,16 @@ Codtec.register({
     id: 'ts',
     name: 'TypeScript',
     group: 'web',
+    ext: 'ts',
+    comment: '// ',
+    indent: 2,
     words: String.raw`
 @@ basics
 const name: string = "TS";  ※ 変数に型注釈を付ける
 let count: number = 0;  ※ 数値型。整数と小数の区別はない
 function add(a: number, b: number): number {  ※ 引数と戻り値に型を付ける
 const nums: number[] = [1, 2, 3];  ※ 数値の配列
-interface User { name: string; age: number; }  ※ オブジェクトの形を定義する
+interface User {⏎→name: string;⏎→age: number;⏎}  ※ オブジェクトの形を定義する
 type Id = string | number;  ※ 型に別名を付ける。ここではユニオン型
 const user: User = { name: "Alice", age: 20 };  ※ 型に合わないとコンパイルエラーになる
 function log(msg: string): void {  ※ void は値を返さないことを表す
@@ -17,7 +20,7 @@ age?: number;  ※ 省略できるプロパティ
 export const PI = 3.14;  ※ 名前付きエクスポート
 import type { User } from "./types";  ※ 型だけをインポートする
 const done: boolean = false;  ※ 真偽値型
-class Point { constructor(public x: number) {} }  ※ 引数でプロパティを宣言する書き方
+class Point {⏎→constructor(public x: number) {}⏎}  ※ 引数でプロパティを宣言する書き方
 const pair: [string, number] = ["a", 1];  ※ タプル型。位置ごとに型が決まる
 let anything: any;  ※ 型検査を外す。できるだけ避ける
 
@@ -80,24 +83,24 @@ type Point = { x: number } & { y: number };  ※ 交差型でオブジェクト�
 const pos = { x: 0, y: 0 } as const;  ※ オブジェクト全体を読み取り専用のリテラルにする
 user?.address?.city ?? "unknown"  ※ 途中が undefined でも落ちない。なければ既定値
 let id: string | number = 1;  ※ ユニオン型の変数
-interface Admin extends User { role: string; }  ※ インターフェースを継承する
+interface Admin extends User {⏎→role: string;⏎}  ※ インターフェースを継承する
 
 @@ advanced
 type Nullable<T> = T | null;  ※ ジェネリックな型エイリアス
 T extends (infer U)[] ? U : never  ※ 条件型と infer で配列の要素の型を取り出す
 { [K in keyof T]?: T[K] }  ※ マップ型
 function isUser(x: unknown): x is User {  ※ 型ガード関数
-type Getters<T> = \`get\${Capitalize<string & keyof T>}\`  ※ テンプレートリテラル型
+type Getters<T> = \`get\${Capitalize<string & keyof T>}\`;  ※ テンプレートリテラル型
 const cfg = { port: 3000 } satisfies Config;  ※ 型に合うか検査しつつ、推論された型を保つ
 declare module "*.svg";  ※ 型定義のないモジュールを宣言する
-abstract class Shape { abstract area(): number; }  ※ 抽象クラス
+abstract class Shape {⏎→abstract area(): number;⏎}  ※ 抽象クラス
 function assertNever(x: never): never {  ※ switch の網羅漏れをコンパイル時に見つける
 <T extends { id: number }>(item: T) => T  ※ 制約つきのジェネリクス
 export type { Config };  ※ 型だけをエクスポートする
 // @ts-expect-error  ※ 次の行のエラーを想定どおりとして抑える
 function f(x: string): string;  ※ オーバーロードのシグネチャ
-type DeepReadonly<T> = { readonly [K in keyof T]: T[K] }  ※ マップ型で読み取り専用にする
-declare global { interface Window { app: App } }  ※ グローバルの型を拡張する
+type Frozen<T> = { readonly [K in keyof T]: T[K] };  ※ マップ型で読み取り専用にする。入れ子の中身までは変えない
+declare global {⏎→interface Window {⏎→→app: App;⏎→}⏎}  ※ グローバルの型を拡張する
 type Fn = (...args: never[]) => unknown;  ※ どんな関数でも受け取れる型
 
 @@ ecosystem
