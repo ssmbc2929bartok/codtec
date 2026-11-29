@@ -1,3 +1,7 @@
 .yomiyasu/
 .log/
 .DS_Store
+# promo/rec.mjs が録画のたびに作る作業用のファイル
+promo/frames/
+promo/profile/
+promo/list.txt

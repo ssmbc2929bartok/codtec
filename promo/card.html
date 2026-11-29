@@ -1,0 +1,25 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<style>
+html,body{margin:0;height:100%;background:#0d1117;color:#c9d1d9;font-family:'Fira Code',Menlo,monospace;overflow:hidden}
+.wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+ background:radial-gradient(ellipse at center,#16202e 0%,#0d1117 70%)}
+.grid{position:fixed;inset:0;background-image:linear-gradient(#58a6ff14 1px,transparent 1px),linear-gradient(90deg,#58a6ff14 1px,transparent 1px);background-size:40px 40px;animation:drift 6s linear infinite}
+@keyframes drift{to{background-position:40px 40px}}
+h1{margin:0;font-size:96px;color:#58a6ff;letter-spacing:4px;text-shadow:0 0 28px #58a6ff66;white-space:nowrap;overflow:hidden;width:0;animation:type .9s steps(9) .3s forwards}
+h1 b{animation:blink .7s steps(1) infinite;font-weight:inherit}
+@keyframes type{to{width:9ch}}
+@keyframes blink{50%{opacity:0}}
+.badge{font-size:44px;font-weight:700;color:#0d1117;background:linear-gradient(90deg,#3fb950,#58a6ff);padding:8px 28px;border-radius:8px;opacity:0;transform:scale(.6);animation:pop .45s cubic-bezier(.2,1.6,.4,1) 1.4s forwards}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+.sub{font-size:24px;color:#8b949e;opacity:0;animation:fade .6s 2s forwards;font-family:'Hiragino Sans',sans-serif}
+.url{font-size:26px;color:#e3b341;opacity:0;animation:fade .6s 2.5s forwards}
+@keyframes fade{to{opacity:1}}
+.wrap>*{position:relative}
+</style>
+<div class="grid"></div><div class="wrap" id="w"></div>
+<script>
+const end=location.hash==='#end';
+document.getElementById('w').innerHTML=end
+ ?'<h1>&gt; CODTEC<b>_</b></h1><div class="badge">v3.0.0</div><div class="sub">24 言語・2900 問以上のコードで練習できるタイピングゲーム</div><div class="url">ssmbc2929bartok.github.io/codtec　#codtec</div>'
+ :'<h1>&gt; CODTEC<b>_</b></h1><div class="badge">v3.0.0 UPDATE</div><div class="sub">EDITOR モードが、VS Code 風のエディタになりました</div>';
+</script></html>
