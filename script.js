@@ -14,7 +14,7 @@
 
     const SITE_URL = 'https://ssmbc2929bartok.github.io/codtec/';
     const PORTAL_URL = 'https://ssmbar.com/';
-    const FEEDBACK_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfiswxbXdiDrfv-ioF_M2Tyt3Vjkeo6WETMfemG2dpUdL4AQA/viewform';
+    const FEEDBACK_URL = 'https://ssmbar.com/faq/';
 
     // モードの定義。どのモードも、次の 4 つのルールの組み合わせで動く（0 や省略は「なし」）。
     //   words   : この問題数を打ち切ったら終了
